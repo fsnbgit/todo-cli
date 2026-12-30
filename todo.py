@@ -2,6 +2,7 @@
 """シンプルなToDo管理CLI。データは todo.json に保存されます。"""
 import argparse
 import json
+import sys
 from pathlib import Path
 
 DB = Path("todo.json")
@@ -13,6 +14,34 @@ def load():
 
 def save(items):
     DB.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def paint(text, code):
+    return f"\033[{code}m{text}\033[0m" if sys.stdout.isatty() else text
+
+
+def show(items, args):
+    shown = [(i, t) for i, t in enumerate(items, 1)
+             if not (args.done and not t["done"]) and not (args.todo and t["done"])]
+    if args.md:
+        for _, t in shown:
+            print(f"- [{'x' if t['done'] else ' '}] {t['text']}")
+        return
+    if not items:
+        print(paint("📭 タスクはありません。add で追加しましょう", "2"))
+        return
+    print(paint("📋 ToDo", "1;36"))
+    print(paint("─" * 30, "2"))
+    for i, t in shown:
+        if t["done"]:
+            print(f"{paint(f'{i:>2}', '2')}  ✅ {paint(t['text'], '2;9')}")
+        else:
+            print(f"{paint(f'{i:>2}', '36')}  ⬜ {t['text']}")
+    done = sum(t["done"] for t in items)
+    pct = done * 100 // len(items)
+    bar = "█" * (pct // 10) + "░" * (10 - pct // 10)
+    print(paint("─" * 30, "2"))
+    print(f"{paint(bar, '32')} {pct}%  ({done}/{len(items)} 完了)")
 
 
 def main():
@@ -33,21 +62,15 @@ def main():
     if args.cmd == "add":
         items.append({"text": args.text, "done": False})
         save(items)
-        print(f"追加しました: {args.text}")
+        print(f"➕ 追加しました: {args.text}")
     elif args.cmd == "list":
-        for i, t in enumerate(items, 1):
-            if (args.done and not t["done"]) or (args.todo and t["done"]):
-                continue
-            if args.md:
-                print(f"- [{'x' if t['done'] else ' '}] {t['text']}")
-                continue
-            print(f"{i}. [{'x' if t['done'] else ' '}] {t['text']}")
+        show(items, args)
     elif args.cmd == "done":
         if not 1 <= args.number <= len(items):
             raise SystemExit("番号が正しくありません")
         items[args.number - 1]["done"] = True
         save(items)
-        print("完了にしました")
+        print(f"🎉 完了にしました: {items[args.number - 1]['text']}")
 
 
 if __name__ == "__main__":
