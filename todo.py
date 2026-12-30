@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 
 DB = Path("todo.json")
+CLI_DESCRIPTION = "シンプルなToDo CLI"
+INVALID_NUMBER_MESSAGE = "番号が正しくありません"
 
 
 def load():
@@ -45,7 +47,7 @@ def show(items, args):
 
 
 def main():
-    p = argparse.ArgumentParser(description="シンプルなToDo CLI")
+    p = argparse.ArgumentParser(description=CLI_DESCRIPTION)
     sub = p.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("add", help="タスクを追加")
     a.add_argument("text")
@@ -67,10 +69,14 @@ def main():
         show(items, args)
     elif args.cmd == "done":
         if not 1 <= args.number <= len(items):
-            raise SystemExit("番号が正しくありません")
+            handle_error(INVALID_NUMBER_MESSAGE)
         items[args.number - 1]["done"] = True
         save(items)
         print(f"🎉 完了にしました: {items[args.number - 1]['text']}")
+
+
+def handle_error(message):
+    raise SystemExit(message)
 
 
 if __name__ == "__main__":
