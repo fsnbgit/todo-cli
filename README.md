@@ -53,6 +53,11 @@ $ python todo.py list --md
 - [ ] READMEを書く
 ```
 
+そのまま Markdown に貼り付けると、GitHub 上では次のように表示されます：
+
+> - [x] 牛乳を買う
+> - [ ] READMEを書く
+
 ## 🗂 データ
 
 タスクはカレントディレクトリの `todo.json` に保存されます。
