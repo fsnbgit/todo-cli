@@ -22,6 +22,9 @@ def main():
     a.add_argument("text")
     l = sub.add_parser("list", help="一覧表示")
     l.add_argument("--md", action="store_true", help="Markdownのチェックリスト形式で表示")
+    g = l.add_mutually_exclusive_group()
+    g.add_argument("--done", action="store_true", help="完了済みのみ表示")
+    g.add_argument("--todo", action="store_true", help="未完了のみ表示")
     d = sub.add_parser("done", help="完了にする")
     d.add_argument("number", type=int)
     args = p.parse_args()
@@ -33,6 +36,8 @@ def main():
         print(f"追加しました: {args.text}")
     elif args.cmd == "list":
         for i, t in enumerate(items, 1):
+            if (args.done and not t["done"]) or (args.todo and t["done"]):
+                continue
             if args.md:
                 print(f"- [{'x' if t['done'] else ' '}] {t['text']}")
                 continue
